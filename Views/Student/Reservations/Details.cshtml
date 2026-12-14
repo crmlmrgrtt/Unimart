@@ -1,0 +1,201 @@
+@model Unimart.Models.Student.ReservationDetailsViewModel
+@using Unimart.Models.Enums
+@{
+    var res = Model.Reservation;
+    var item = res.Item!;
+    ViewData["Title"] = $"Claim Stub #{res.ClaimStubCode}";
+
+    decimal totalAmount = item.Price * res.QuantityReserved;
+    string badgeClass = res.Status == ReservationStatus.Completed
+        ? "tag-sale"
+        : (res.Status == ReservationStatus.Cancelled || res.Status == ReservationStatus.Declined
+            ? "bg-danger-subtle text-danger"
+            : "tag-rent");
+}
+
+<div class="mb-3">
+    <a asp-action="Index" asp-route-tab="@(Model.IsSeller ? "incoming" : "outgoing")"
+       class="btn btn-ghost-2f6b3f btn-sm px-3 py-1">
+        <i class="bi bi-arrow-left me-1"></i>Back to Reservations
+    </a>
+</div>
+
+@if (TempData["ReservationSuccess"] != null)
+{
+    <div class="alert border-0 small rounded-3 py-2 px-3 mb-3"
+         style="background-color: var(--unimart-green-light); color: var(--unimart-green-dark);">
+        <i class="bi bi-check-circle-fill me-1"></i>@TempData["ReservationSuccess"]
+    </div>
+}
+@if (TempData["ReservationError"] != null)
+{
+    <div class="alert alert-danger border-0 small rounded-3 py-2 px-3 mb-3">
+        @TempData["ReservationError"]
+    </div>
+}
+
+<div class="row g-4">
+    <!-- Left Column: Digital Claim Stub Pass & Status Controls -->
+    <div class="col-lg-5">
+        <div class="surface-card-2f6b3f p-4" style="transform: none;">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="small fw-bold text-uppercase" style="color: var(--unimart-muted);">Digital Claim Stub</span>
+                <span class="badge-soft-2f6b3f @badgeClass">@res.Status</span>
+            </div>
+
+            <div class="p-3 rounded-3 text-center mb-3"
+                 style="background: var(--unimart-green-light); border: 1px dashed var(--unimart-green);">
+                <div class="small mb-1" style="color: var(--unimart-green-dark);">Verification Code</div>
+                <div class="fw-bold font-monospace fs-2" style="color: var(--unimart-green-dark); letter-spacing: 3px;">
+                    #@res.ClaimStubCode
+                </div>
+                <div class="small mt-1" style="color: var(--unimart-muted);">
+                    @(item.IsInstitutionalStoreItem
+                        ? "Show this code at the DWCC Bookstore counter for pickup"
+                        : "Verify this code during your DWCC campus meetup")
+                </div>
+            </div>
+
+            <div class="border-top pt-3 mb-3 small">
+                <div class="d-flex justify-content-between mb-2">
+                    <span style="color: var(--unimart-muted);">Item:</span>
+                    <a asp-controller="Listings" asp-action="Details" asp-route-id="@item.Id" class="fw-semibold text-end text-decoration-none text-dark">
+                        @item.Title
+                    </a>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span style="color: var(--unimart-muted);">Quantity:</span>
+                    <span class="fw-semibold">@res.QuantityReserved unit(s)</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span style="color: var(--unimart-muted);">Total Amount:</span>
+                    <span class="fw-bold" style="color: var(--unimart-green);">
+                        @(item.TransactionType == TransactionType.Donation ? "FREE (Donation)" : $"₱{totalAmount:N2}")
+                    </span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span style="color: var(--unimart-muted);">Requester:</span>
+                    <span class="fw-semibold">@(res.Requester?.FullName ?? "Student")</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span style="color: var(--unimart-muted);">Provider:</span>
+                    <span class="fw-semibold">
+                        @(item.IsInstitutionalStoreItem ? "DWCC Bookstore" : (item.Owner?.FullName ?? "Seller"))
+                    </span>
+                </div>
+            </div>
+
+            <!-- Action Controls -->
+            @if (res.Status == ReservationStatus.Pending || res.Status == ReservationStatus.Confirmed)
+            {
+                <div class="border-top pt-3 d-grid gap-2">
+                    @if (Model.IsSeller)
+                    {
+                        @if (res.Status == ReservationStatus.Pending)
+                        {
+                            <form asp-action="Confirm" method="post" class="m-0">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="reservationId" value="@res.Id" />
+                                <button type="submit" class="btn btn-primary-2f6b3f w-100">
+                                    <i class="bi bi-check-circle me-1"></i>Confirm Reservation Request
+                                </button>
+                            </form>
+                        }
+
+                        <form asp-action="Complete" method="post" class="m-0"
+                              onsubmit="return confirm('Confirm item handover and deduct stock?');">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="reservationId" value="@res.Id" />
+                            <button type="submit" class="btn btn-primary-2f6b3f w-100">
+                                <i class="bi bi-patch-check me-1"></i>Mark Handover Completed
+                            </button>
+                        </form>
+
+                        <form asp-action="Decline" method="post" class="m-0"
+                              onsubmit="return confirm('Decline this reservation request?');">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="reservationId" value="@res.Id" />
+                            <button type="submit" class="btn btn-outline-danger btn-sm w-100">
+                                Decline Request
+                            </button>
+                        </form>
+                    }
+                    else if (Model.IsRequester)
+                    {
+                        <form asp-action="Cancel" method="post" class="m-0"
+                              onsubmit="return confirm('Cancel your reservation stub #@res.ClaimStubCode?');">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="reservationId" value="@res.Id" />
+                            <button type="submit" class="btn btn-outline-danger btn-sm w-100">
+                                Cancel My Reservation
+                            </button>
+                        </form>
+                    }
+                </div>
+            }
+            else if (res.ClaimedAt.HasValue)
+            {
+                <div class="border-top pt-3 small text-center" style="color: var(--unimart-muted);">
+                    Completed on @res.ClaimedAt.Value.ToString("MMM dd, yyyy HH:mm")
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Right Column: Campus Meetup Coordination Chat -->
+    <div class="col-lg-7">
+        <div class="surface-card-2f6b3f p-4 d-flex flex-column" style="transform: none; min-height: 440px;">
+            <div class="border-bottom pb-3 mb-3">
+                <h5 class="fw-bold mb-0">
+                    <i class="bi bi-chat-dots me-1" style="color: var(--unimart-green);"></i>
+                    @(item.IsInstitutionalStoreItem ? "Bookstore Pickup Notes" : "Campus Meetup Coordination")
+                </h5>
+                <div class="small" style="color: var(--unimart-muted);">
+                    @(item.IsInstitutionalStoreItem
+                        ? "Present your claim stub at the DWCC Bookstore during campus operating hours."
+                        : "Agree on a safe on-campus meetup spot (e.g., DWCC Main Lobby, Library, or Canteen).")
+                </div>
+            </div>
+
+            <div class="flex-grow-1 overflow-auto mb-3 pe-1" style="max-height: 320px;">
+                @if (!Model.Messages.Any())
+                {
+                    <div class="text-center py-5 small" style="color: var(--unimart-muted);">
+                        No messages yet. Send a quick note to coordinate pickup details!
+                    </div>
+                }
+                else
+                {
+                    @foreach (var msg in Model.Messages)
+                    {
+                        bool isMine = msg.SenderId == Model.CurrentUserId;
+                        <div class="d-flex flex-column @(isMine ? "align-items-end" : "align-items-start") mb-3">
+                            <div class="small mb-1" style="color: var(--unimart-muted);">
+                                @(isMine ? "You" : (msg.Sender?.FullName ?? "Student")) &bull; @msg.SentAt.ToString("MMM dd, HH:mm")
+                            </div>
+                            <div class="px-3 py-2 rounded-3 small"
+                                 style="max-width: 80%; @(isMine
+                                     ? "background-color: var(--unimart-green); color: #ffffff;"
+                                     : "background-color: #F3F6F4; color: #1F2933;")">
+                                @msg.Content
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+
+            @if (!item.IsInstitutionalStoreItem)
+            {
+                <form asp-action="SendMessage" method="post" class="d-flex gap-2 border-top pt-3">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="reservationId" value="@res.Id" />
+                    <input type="text" name="content" maxlength="1000" class="form-control input-2f6b3f"
+                           placeholder="Suggest a DWCC campus meetup time & location..." required />
+                    <button type="submit" class="btn btn-primary-2f6b3f px-4 text-nowrap">
+                        <i class="bi bi-send me-1"></i>Send
+                    </button>
+                </form>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,867 @@
+@model Unimart.Models.SystemAdmin.SystemAdminDashboardViewModel
+@using Unimart.Models.Enums
+@{
+    ViewData["Title"] = "System Administration";
+}
+
+<!-- Hero Header (#2F6B3F) -->
+<section class="hero-banner-2f6b3f mb-4">
+    <div class="row align-items-center g-3">
+        <div class="col-lg-8">
+            <span class="badge rounded-pill mb-2" style="background: rgba(255,255,255,0.16); color: #ffffff; font-weight: 500;">
+                <i class="bi bi-shield-lock me-1"></i>System Administrator Console
+            </span>
+            <h1 class="fw-bold mb-1" style="font-size: 1.85rem;">
+                Platform Governance &amp; Analytics
+            </h1>
+            <p class="mb-0 small" style="color: rgba(255,255,255,0.85);">
+                Manage DWCC user roles and institutional verifications, moderate listings, configure subject categories, and export activity audit reports.
+            </p>
+        </div>
+    </div>
+</section>
+
+@if (TempData["AdminSuccess"] != null)
+{
+    <div class="alert border-0 small rounded-3 py-2 px-3 mb-3 d-flex align-items-center gap-2"
+         style="background-color: var(--unimart-green-light); color: var(--unimart-green-dark);">
+        <i class="bi bi-check-circle-fill"></i>
+        <span>@TempData["AdminSuccess"]</span>
+    </div>
+}
+@if (TempData["AdminError"] != null)
+{
+    <div class="alert alert-danger border-0 small rounded-3 py-2 px-3 mb-3 d-flex align-items-center gap-2">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <span>@TempData["AdminError"]</span>
+    </div>
+}
+
+<!-- KPI Strip -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-strip-2f6b3f">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="small" style="color: var(--unimart-muted);">Registered DWCC Users</span>
+                <i class="bi bi-people" style="color: var(--unimart-green);"></i>
+            </div>
+            <div class="fw-bold fs-4">@Model.TotalUsers</div>
+            <div class="small" style="color: var(--unimart-muted);">@Model.VerifiedUsers verified &middot; @Model.ActiveUsers active</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-strip-2f6b3f">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="small" style="color: var(--unimart-muted);">Marketplace Listings</span>
+                <i class="bi bi-grid" style="color: var(--unimart-green);"></i>
+            </div>
+            <div class="fw-bold fs-4">@Model.TotalListings</div>
+            <div class="small" style="color: var(--unimart-muted);">@Model.AvailableListings active across campus</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-strip-2f6b3f">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="small" style="color: var(--unimart-muted);">Reservations &amp; Stubs</span>
+                <i class="bi bi-ticket-perforated" style="color: var(--unimart-green);"></i>
+            </div>
+            <div class="fw-bold fs-4">@Model.TotalReservations</div>
+            <div class="small" style="color: var(--unimart-muted);">Peer &amp; institutional pickups</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-strip-2f6b3f">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="small" style="color: var(--unimart-muted);">Pending Reports</span>
+                <i class="bi bi-flag" style="color: var(--unimart-green);"></i>
+            </div>
+            <div class="fw-bold fs-4">@Model.PendingReportsCount</div>
+            <div class="small" style="color: var(--unimart-muted);">Awaiting moderation review</div>
+        </div>
+    </div>
+</div>
+
+<!-- Navigation Tabs -->
+<div class="d-flex flex-wrap gap-2 mb-4">
+    <a asp-action="Index" asp-route-tab="overview"
+       class="btn @(Model.ActiveTab == "overview" ? "btn-primary-2f6b3f" : "btn-ghost-2f6b3f") py-2 px-3">
+        <i class="bi bi-bar-chart-line me-1"></i>Analytics Overview
+    </a>
+    <a asp-action="Index" asp-route-tab="users"
+       class="btn @(Model.ActiveTab == "users" ? "btn-primary-2f6b3f" : "btn-ghost-2f6b3f") py-2 px-3">
+        <i class="bi bi-person-gear me-1"></i>Users &amp; Roles (@Model.TotalUsers)
+    </a>
+    <a asp-action="Index" asp-route-tab="moderation"
+       class="btn @(Model.ActiveTab == "moderation" ? "btn-primary-2f6b3f" : "btn-ghost-2f6b3f") py-2 px-3">
+        <i class="bi bi-shield-exclamation me-1"></i>Content Moderation (@Model.PendingReportsCount)
+    </a>
+    <a asp-action="Index" asp-route-tab="categories"
+       class="btn @(Model.ActiveTab == "categories" ? "btn-primary-2f6b3f" : "btn-ghost-2f6b3f") py-2 px-3">
+        <i class="bi bi-tags me-1"></i>System Categories (@Model.Categories.Count)
+    </a>
+    <a asp-action="Index" asp-route-tab="audit"
+       class="btn @(Model.ActiveTab == "audit" ? "btn-primary-2f6b3f" : "btn-ghost-2f6b3f") py-2 px-3">
+        <i class="bi bi-journal-text me-1"></i>Audit Logs
+    </a>
+    <a asp-action="Index" asp-route-tab="reports"
+       class="btn @(Model.ActiveTab == "reports" ? "btn-primary-2f6b3f" : "btn-ghost-2f6b3f") py-2 px-3">
+        <i class="bi bi-file-earmark-bar-graph me-1"></i>Reports &amp; Exports
+    </a>
+</div>
+
+<!-- TAB 1: ANALYTICS OVERVIEW -->
+@if (Model.ActiveTab == "overview")
+{
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="surface-card-2f6b3f p-4 h-100" style="transform: none;">
+                <h5 class="fw-bold mb-1">Marketplace Activity Breakdown</h5>
+                <p class="small mb-4" style="color: var(--unimart-muted);">Distribution of active catalog items by transaction channel.</p>
+
+                @{
+                    int total = Math.Max(Model.TotalListings, 1);
+                    int salePct = (int)Math.Round(Model.SaleListingsCount * 100.0 / total);
+                    int rentPct = (int)Math.Round(Model.RentListingsCount * 100.0 / total);
+                    int donPct = (int)Math.Round(Model.DonationListingsCount * 100.0 / total);
+                    int storePct = (int)Math.Round(Model.StoreListingsCount * 100.0 / total);
+                }
+
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between small fw-semibold mb-1">
+                        <span>Peer-to-Peer Sales</span>
+                        <span>@Model.SaleListingsCount (@salePct%)</span>
+                    </div>
+                    <div class="progress rounded-pill" style="height: 8px; background: var(--unimart-green-light);">
+                        <div class="progress-bar" style="width: @salePct%; background: var(--unimart-green);"></div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between small fw-semibold mb-1">
+                        <span>Peer-to-Peer Rentals</span>
+                        <span>@Model.RentListingsCount (@rentPct%)</span>
+                    </div>
+                    <div class="progress rounded-pill" style="height: 8px; background: var(--unimart-green-light);">
+                        <div class="progress-bar bg-warning" style="width: @rentPct%;"></div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between small fw-semibold mb-1">
+                        <span>Student Donations (SDG Reuse)</span>
+                        <span>@Model.DonationListingsCount (@donPct%)</span>
+                    </div>
+                    <div class="progress rounded-pill" style="height: 8px; background: var(--unimart-green-light);">
+                        <div class="progress-bar" style="width: @donPct%; background: var(--unimart-green-mid);"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="d-flex justify-content-between small fw-semibold mb-1">
+                        <span>Official Institutional Store</span>
+                        <span>@Model.StoreListingsCount (@storePct%)</span>
+                    </div>
+                    <div class="progress rounded-pill" style="height: 8px; background: var(--unimart-green-light);">
+                        <div class="progress-bar" style="width: @storePct%; background: var(--unimart-green-dark);"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="surface-card-2f6b3f p-4 h-100" style="transform: none;">
+                <h5 class="fw-bold mb-1">Top-Demanded DWCC Subjects</h5>
+                <p class="small mb-3" style="color: var(--unimart-muted);">Ranked by combined listing volume and student reservation activity.</p>
+
+                @if (!Model.TopSubjects.Any())
+                {
+                    <p class="small mb-0" style="color: var(--unimart-muted);">No subject activity recorded yet.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead>
+                                <tr class="small" style="color: var(--unimart-muted);">
+                                    <th>Subject</th>
+                                    <th>Department</th>
+                                    <th class="text-end">Listings</th>
+                                    <th class="text-end">Reservations</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var s in Model.TopSubjects)
+                                {
+                                    <tr>
+                                        <td class="fw-semibold small">@s.SubjectCode</td>
+                                        <td class="small" style="color: var(--unimart-muted);">@s.Department</td>
+                                        <td class="text-end small">@s.ListingCount</td>
+                                        <td class="text-end fw-semibold small" style="color: var(--unimart-green);">@s.ReservationCount</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}
+
+<!-- TAB 2: USERS & ROLE GOVERNANCE -->
+@if (Model.ActiveTab == "users")
+{
+    <div class="surface-card-2f6b3f p-4" style="transform: none;">
+        <form method="get" asp-action="Index" class="row g-2 mb-4">
+            <input type="hidden" name="tab" value="users" />
+            <div class="col-md-6">
+                <input type="text" name="userSearch" value="@Model.UserSearch" class="form-control input-2f6b3f" placeholder="Search by name or @@dwcc.edu.ph email..." />
+            </div>
+            <div class="col-md-4">
+                <select name="roleFilter" class="form-select input-2f6b3f">
+                    <option value="">All Roles</option>
+                    @foreach (var role in Enum.GetValues<UserRole>())
+                    {
+                        <option value="@role" selected="@(Model.RoleFilter == role)">@role</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2 d-grid">
+                <button type="submit" class="btn btn-primary-2f6b3f py-2">Filter Users</button>
+            </div>
+        </form>
+
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr class="small" style="color: var(--unimart-muted);">
+                        <th>Member</th>
+                        <th>Role Assignment</th>
+                        <th>DWCC Verification</th>
+                        <th>Account Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var user in Model.Users)
+                    {
+                        bool isSystemAdmin = user.Role == UserRole.SystemAdmin;
+
+                        <tr>
+                            <td>
+                                <div class="fw-semibold small d-flex align-items-center gap-2">
+                                    <span>@user.FullName</span>
+                                    @if (isSystemAdmin)
+                                    {
+                                        <span class="badge rounded-pill" style="background: var(--unimart-green-light); color: var(--unimart-green-dark); font-size: 0.7rem;">
+                                            <i class="bi bi-lock-fill me-1"></i>Primary Admin
+                                        </span>
+                                    }
+                                </div>
+                                <div class="small" style="color: var(--unimart-muted);">@user.DwccEmail</div>
+                            </td>
+                            <td>
+                                <form asp-action="UpdateUserRole" method="post" class="d-flex gap-2 align-items-center">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="targetUserId" value="@user.Id" />
+                                    <select name="newRole" class="form-select form-select-sm input-2f6b3f" style="max-width: 155px;" disabled="@isSystemAdmin">
+                                        @if (isSystemAdmin)
+                                        {
+                                            <option value="@UserRole.SystemAdmin" selected>SystemAdmin</option>
+                                        }
+                                        else
+                                        {
+                                            @foreach (var role in Enum.GetValues<UserRole>().Where(r => r != UserRole.SystemAdmin))
+                                            {
+                                                <option value="@role" selected="@(user.Role == role)">@role</option>
+                                            }
+                                        }
+                                    </select>
+                                    <button type="submit" class="btn btn-ghost-2f6b3f btn-sm" disabled="@isSystemAdmin">Save</button>
+                                </form>
+                            </td>
+                            <td>
+                                <form asp-action="ToggleEmailVerification" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="targetUserId" value="@user.Id" />
+                                    <button type="submit"
+                                            class="badge-soft-2f6b3f border-0 @(user.IsEmailVerified ? "tag-sale" : "tag-rent")"
+                                            disabled="@isSystemAdmin">
+                                        @(user.IsEmailVerified ? "Verified" : "Unverified")
+                                    </button>
+                                </form>
+                            </td>
+                            <td>
+                                <span class="badge-soft-2f6b3f @(user.IsActive ? "tag-donation" : "bg-danger-subtle text-danger")">
+                                    @(user.IsActive ? "Active" : "Suspended")
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <form asp-action="ToggleUserStatus" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="targetUserId" value="@user.Id" />
+                                    <button type="submit" class="btn btn-ghost-2f6b3f btn-sm" disabled="@isSystemAdmin">
+                                        @(user.IsActive ? "Suspend" : "Activate")
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+<!-- TAB 3: CONTENT & LISTING MODERATION -->
+@if (Model.ActiveTab == "moderation")
+{
+    <div class="surface-card-2f6b3f p-4 mb-4" style="transform: none;">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h5 class="fw-bold mb-0">Reported Listings Queue</h5>
+                <p class="small mb-0" style="color: var(--unimart-muted);">Review user-submitted policy reports and take action on flagged items.</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a asp-action="Index" asp-route-tab="moderation" asp-route-reportStatus="Pending" class="btn btn-ghost-2f6b3f btn-sm">Pending</a>
+                <a asp-action="Index" asp-route-tab="moderation" asp-route-reportStatus="Resolved" class="btn btn-ghost-2f6b3f btn-sm">Resolved</a>
+                <a asp-action="Index" asp-route-tab="moderation" class="btn btn-ghost-2f6b3f btn-sm">All</a>
+            </div>
+        </div>
+
+        @if (!Model.Reports.Any())
+        {
+            <p class="small mb-0" style="color: var(--unimart-muted);">No reported listings matching this filter.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr class="small" style="color: var(--unimart-muted);">
+                            <th>Reported Item</th>
+                            <th>Reason &amp; Details</th>
+                            <th>Reporter</th>
+                            <th>Status</th>
+                            <th class="text-end">Moderation Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in Model.Reports)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold small">@(r.Item?.Title ?? "Deleted Listing")</div>
+                                    <div class="small" style="color: var(--unimart-muted);">Owner: @(r.Item?.Owner?.DwccEmail ?? "N/A")</div>
+                                </td>
+                                <td>
+                                    <div class="fw-semibold small">@r.Reason</div>
+                                    <div class="small" style="color: var(--unimart-muted);">@r.Details</div>
+                                </td>
+                                <td class="small">@(r.Reporter?.DwccEmail ?? "N/A")</td>
+                                <td>
+                                    <span class="badge-soft-2f6b3f @(r.Status == "Pending" ? "tag-rent" : "tag-sale")">@r.Status</span>
+                                </td>
+                                <td class="text-end">
+                                    @if (r.Status == "Pending")
+                                    {
+                                        <form asp-action="ModerateReport" method="post" class="d-inline-flex gap-1">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="reportId" value="@r.Id" />
+                                            <input type="hidden" name="hideOrRemoveItem" value="true" />
+                                            <button type="submit" name="resolution" value="Resolved" class="btn btn-primary-2f6b3f btn-sm py-1 px-3">
+                                                Deactivate &amp; Resolve
+                                            </button>
+                                            <button type="submit" name="resolution" value="Dismissed" class="btn btn-ghost-2f6b3f btn-sm py-1 px-3">
+                                                Dismiss
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span class="small" style="color: var(--unimart-muted);">Reviewed</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+    <div class="surface-card-2f6b3f p-4" style="transform: none;">
+        <h5 class="fw-bold mb-1">All Marketplace &amp; Store Listings</h5>
+        <p class="small mb-3" style="color: var(--unimart-muted);">Directly toggle visibility or remove inappropriate academic listings.</p>
+
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr class="small" style="color: var(--unimart-muted);">
+                        <th>Item</th>
+                        <th>Subject / Dept</th>
+                        <th>Type</th>
+                        <th>Owner</th>
+                        <th>Status</th>
+                        <th class="text-end">Controls</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Listings)
+                    {
+                        <tr>
+                            <td class="fw-semibold small">@item.Title</td>
+                            <td class="small">@item.SubjectCode &middot; @item.Department</td>
+                            <td class="small">@(item.IsInstitutionalStoreItem ? "Institutional Store" : item.TransactionType.ToString())</td>
+                            <td class="small" style="color: var(--unimart-muted);">@(item.Owner?.DwccEmail ?? "N/A")</td>
+                            <td>
+                                <span class="badge-soft-2f6b3f @(item.IsAvailable ? "tag-sale" : "tag-rent")">
+                                    @(item.IsAvailable ? "Visible" : "Hidden")
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <form asp-action="ToggleListingAvailability" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="itemId" value="@item.Id" />
+                                    <button type="submit" class="btn btn-ghost-2f6b3f btn-sm">
+                                        @(item.IsAvailable ? "Hide" : "Restore")
+                                    </button>
+                                </form>
+                                <form asp-action="DeleteListing" method="post" class="d-inline" onsubmit="return confirm('Permanently delete this listing?');">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="itemId" value="@item.Id" />
+                                    <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+<!-- TAB 4: SYSTEM CATEGORIES & TAXONOMY -->
+@if (Model.ActiveTab == "categories")
+{
+    var dwccDepartments = new[]
+    {
+        "School of Information and Technology",
+        "School of Accountancy",
+        "School of Education",
+        "School of Business Hospitality and Tourism Management",
+        "School of Engineering",
+        "School of Arts and Sciences",
+        "School of Architecture and Fine Arts"
+    }
+    .Union(Model.AvailableDepartments ?? Enumerable.Empty<string>())
+    .Union(Model.Categories.Select(c => c.Department))
+    .Where(d => !string.IsNullOrWhiteSpace(d))
+    .Distinct()
+    .OrderBy(d => d)
+    .ToList();
+
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="surface-card-2f6b3f p-4" style="transform: none;">
+                <h5 class="fw-bold mb-1">Add Academic Category</h5>
+                <p class="small mb-3" style="color: var(--unimart-muted);">Configure DWCC departments and subject tags used for listing categorization and search filters.</p>
+
+                <form asp-action="AddCategory" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Department</label>
+                        <select name="department" class="form-select input-2f6b3f" required>
+                            <option value="" disabled selected>Select DWCC Department</option>
+                            @foreach (var dept in dwccDepartments)
+                            {
+                                <option value="@dept">@dept</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Subject Code</label>
+                        <input type="text" name="subjectCode" class="form-control input-2f6b3f" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Subject Title</label>
+                        <input type="text" name="subjectTitle" class="form-control input-2f6b3f" required />
+                    </div>
+                    <button type="submit" class="btn btn-primary-2f6b3f w-100">Save Category</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="surface-card-2f6b3f p-4" style="transform: none;">
+                <h5 class="fw-bold mb-3">Configured DWCC Subject Taxonomy</h5>
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr class="small" style="color: var(--unimart-muted);">
+                                <th class="text-nowrap">Subject Code</th>
+                                <th>Subject Title</th>
+                                <th>Department</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var cat in Model.Categories)
+                            {
+                                <tr>
+                                    <td class="fw-semibold small text-nowrap">@cat.SubjectCode</td>
+                                    <td class="small">@cat.SubjectTitle</td>
+                                    <td class="small" style="color: var(--unimart-muted);">@cat.Department</td>
+                                    <td>
+                                        <span class="badge-soft-2f6b3f text-nowrap @(cat.IsActive ? "tag-sale" : "tag-rent")">
+                                            @(cat.IsActive ? "Active" : "Inactive")
+                                        </span>
+                                    </td>
+                                    <td class="text-end text-nowrap">
+                                        <div class="d-inline-flex align-items-center justify-content-end gap-2 flex-nowrap">
+                                            <button type="button"
+                                                    class="btn btn-ghost-2f6b3f btn-sm d-inline-flex align-items-center gap-1 text-nowrap px-3 py-1"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#editCategoryModal"
+                                                    data-id="@cat.Id"
+                                                    data-department="@cat.Department"
+                                                    data-code="@cat.SubjectCode"
+                                                    data-title="@cat.SubjectTitle">
+                                                <i class="bi bi-pencil-square"></i>
+                                                <span>Edit</span>
+                                            </button>
+
+                                            <form asp-action="ToggleCategoryStatus" method="post" class="m-0 d-inline-flex">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="categoryId" value="@cat.Id" />
+                                                <button type="submit"
+                                                        class="btn btn-ghost-2f6b3f btn-sm d-inline-flex align-items-center text-nowrap px-3 py-1">
+                                                    @(cat.IsActive ? "Deactivate" : "Activate")
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Academic Category Modal -->
+    <div class="modal fade" id="editCategoryModal" tabindex="-1" aria-labelledby="editCategoryModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 rounded-4 shadow">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold" id="editCategoryModalLabel">Edit Academic Category</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form asp-action="EditCategory" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="modal-body">
+                        <input type="hidden" name="categoryId" id="editCategoryId" />
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Department</label>
+                            <select name="department" id="editCategoryDepartment" class="form-select input-2f6b3f" required>
+                                <option value="" disabled>Select DWCC Department</option>
+                                @foreach (var dept in dwccDepartments)
+                                {
+                                    <option value="@dept">@dept</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Subject Code</label>
+                            <input type="text" name="subjectCode" id="editCategoryCode" class="form-control input-2f6b3f" required />
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold">Subject Title</label>
+                            <input type="text" name="subjectTitle" id="editCategoryTitle" class="form-control input-2f6b3f" required />
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 pt-0">
+                        <button type="button" class="btn btn-ghost-2f6b3f" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary-2f6b3f">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const editModal = document.getElementById('editCategoryModal');
+            if (editModal) {
+                editModal.addEventListener('show.bs.modal', function (event) {
+                    const button = event.relatedTarget;
+                    document.getElementById('editCategoryId').value = button.getAttribute('data-id');
+                    document.getElementById('editCategoryDepartment').value = button.getAttribute('data-department');
+                    document.getElementById('editCategoryCode').value = button.getAttribute('data-code');
+                    document.getElementById('editCategoryTitle').value = button.getAttribute('data-title');
+                });
+            }
+        });
+    </script>
+}
+
+<!-- TAB 5: SYSTEM AUDIT LOGS -->
+@if (Model.ActiveTab == "audit")
+{
+    <div class="surface-card-2f6b3f p-4" style="transform: none;">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h5 class="fw-bold mb-0">System Administration &amp; Moderation Audit Trail</h5>
+                <p class="small mb-0" style="color: var(--unimart-muted);">Chronological record of all administrative governance, moderation, and export actions.</p>
+            </div>
+            <a asp-action="Index" asp-route-tab="reports" asp-route-reportDataset="audit" class="btn btn-primary-2f6b3f btn-sm py-2 px-3">
+                <i class="bi bi-file-earmark-bar-graph me-1"></i>Filter &amp; Export
+            </a>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr class="small" style="color: var(--unimart-muted);">
+                        <th>Timestamp (UTC)</th>
+                        <th>Administrator</th>
+                        <th>Action</th>
+                        <th>Target</th>
+                        <th>Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var log in Model.AuditLogs)
+                    {
+                        <tr>
+                            <td class="small" style="color: var(--unimart-muted);">@log.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                            <td class="small fw-semibold">@(log.AdminUser?.DwccEmail ?? "System")</td>
+                            <td><span class="badge-soft-2f6b3f">@log.Action</span></td>
+                            <td class="small">@log.TargetEntity @(log.TargetEntityId.HasValue ? $"#{log.TargetEntityId}" : "")</td>
+                            <td class="small">@log.Description</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+<!-- TAB 6: SYSTEM REPORTS & EXPORTS -->
+@if (Model.ActiveTab == "reports")
+{
+    <div class="surface-card-2f6b3f p-4" style="transform: none;">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+            <div>
+                <h5 class="fw-bold mb-1">System Governance Reports &amp; Export Generator</h5>
+                <p class="small mb-0" style="color: var(--unimart-muted);">
+                    Filter governance audit logs, registered DWCC accounts, or platform listings, then export as CSV or PDF.
+                </p>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-action="ExportReport"
+                   asp-route-reportDataset="@Model.ReportDataset"
+                   asp-route-format="csv"
+                   asp-route-reportDepartment="@Model.ReportDepartment"
+                   asp-route-reportStartDate="@(Model.ReportStartDate?.ToString("yyyy-MM-dd"))"
+                   asp-route-reportEndDate="@(Model.ReportEndDate?.ToString("yyyy-MM-dd"))"
+                   class="btn btn-ghost-2f6b3f btn-sm fw-semibold px-3 py-2">
+                    <i class="bi bi-filetype-csv me-1"></i>Export as CSV
+                </a>
+
+                <a asp-action="ExportReport"
+                   asp-route-reportDataset="@Model.ReportDataset"
+                   asp-route-format="pdf"
+                   asp-route-reportDepartment="@Model.ReportDepartment"
+                   asp-route-reportStartDate="@(Model.ReportStartDate?.ToString("yyyy-MM-dd"))"
+                   asp-route-reportEndDate="@(Model.ReportEndDate?.ToString("yyyy-MM-dd"))"
+                   class="btn btn-primary-2f6b3f btn-sm fw-semibold px-3 py-2">
+                    <i class="bi bi-file-earmark-pdf me-1"></i>Export as PDF
+                </a>
+            </div>
+        </div>
+
+        <!-- Filter Form -->
+        <form method="get" asp-action="Index" class="row g-2 align-items-end p-3 rounded-3 mb-4"
+              style="background-color: #F6F9F7; border: 1px solid var(--unimart-border);">
+            <input type="hidden" name="tab" value="reports" />
+
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold mb-1">Report Dataset</label>
+                <select name="reportDataset" class="form-select input-2f6b3f" onchange="this.form.submit()">
+                    <option value="audit" selected="@(Model.ReportDataset == "audit")">Governance &amp; Audit Logs</option>
+                    <option value="users" selected="@(Model.ReportDataset == "users")">Registered DWCC Users</option>
+                    <option value="listings" selected="@(Model.ReportDataset == "listings")">Marketplace &amp; Store Listings</option>
+                </select>
+            </div>
+
+            @if (Model.ReportDataset == "listings")
+            {
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold mb-1">DWCC Department</label>
+                    <select name="reportDepartment" class="form-select input-2f6b3f">
+                        <option value="">All DWCC Schools</option>
+                        @foreach (var dept in Model.AvailableDepartments)
+                        {
+                            <option value="@dept" selected="@(Model.ReportDepartment == dept)">@dept</option>
+                        }
+                    </select>
+                </div>
+            }
+
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold mb-1">From Date</label>
+                <input type="date" name="reportStartDate"
+                       value="@(Model.ReportStartDate?.ToString("yyyy-MM-dd"))"
+                       class="form-control input-2f6b3f" />
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold mb-1">To Date</label>
+                <input type="date" name="reportEndDate"
+                       value="@(Model.ReportEndDate?.ToString("yyyy-MM-dd"))"
+                       class="form-control input-2f6b3f" />
+            </div>
+
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary-2f6b3f flex-grow-1 py-2">Apply</button>
+                <a asp-action="Index" asp-route-tab="reports" asp-route-reportDataset="@Model.ReportDataset"
+                   class="btn btn-ghost-2f6b3f py-2 px-2" title="Reset Filters">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                </a>
+            </div>
+        </form>
+
+        <!-- Summary Metric -->
+        <div class="p-3 rounded-3 mb-4 d-flex justify-content-between align-items-center" style="background: var(--unimart-green-light);">
+            <span class="small fw-semibold" style="color: var(--unimart-green-dark);">Matching Report Records Ready for Export</span>
+            <span class="fw-bold fs-5" style="color: var(--unimart-green-dark);">@Model.ReportRowCount</span>
+        </div>
+
+        <!-- Live Preview Table -->
+        @if (Model.ReportDataset == "users")
+        {
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr class="small" style="color: var(--unimart-muted);">
+                            <th>Full Name</th>
+                            <th>DWCC Email</th>
+                            <th>Role</th>
+                            <th>Verification</th>
+                            <th>Status</th>
+                            <th class="text-end">Registered</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.FilteredUsersReport.Any())
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center small py-4" style="color: var(--unimart-muted);">
+                                    No registered DWCC users match the selected date range.
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var u in Model.FilteredUsersReport)
+                            {
+                                <tr>
+                                    <td class="small fw-semibold">@u.FullName</td>
+                                    <td class="small">@u.DwccEmail</td>
+                                    <td><span class="badge-soft-2f6b3f">@u.Role</span></td>
+                                    <td class="small">@(u.IsEmailVerified ? "Verified" : "Pending")</td>
+                                    <td class="small">@(u.IsActive ? "Active" : "Suspended")</td>
+                                    <td class="small text-end" style="color: var(--unimart-muted);">@u.CreatedAt.ToString("MMM dd, yyyy")</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else if (Model.ReportDataset == "listings")
+        {
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr class="small" style="color: var(--unimart-muted);">
+                            <th>Tag</th>
+                            <th>Title</th>
+                            <th>Department</th>
+                            <th>Type</th>
+                            <th class="text-end">Price</th>
+                            <th class="text-end">Source</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.FilteredListingsReport.Any())
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center small py-4" style="color: var(--unimart-muted);">
+                                    No marketplace or store listings match the selected filters.
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var item in Model.FilteredListingsReport)
+                            {
+                                <tr>
+                                    <td><span class="badge-soft-2f6b3f">@item.SubjectCode</span></td>
+                                    <td class="small fw-semibold">@item.Title</td>
+                                    <td class="small">@item.Department</td>
+                                    <td class="small">@item.TransactionType</td>
+                                    <td class="small text-end fw-bold" style="color: var(--unimart-green);">&#8369;@item.Price.ToString("N2")</td>
+                                    <td class="small text-end">@(item.IsInstitutionalStoreItem ? "Bookstore" : "Peer")</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr class="small" style="color: var(--unimart-muted);">
+                            <th>Timestamp</th>
+                            <th>Administrator</th>
+                            <th>Action</th>
+                            <th>Target</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.FilteredAuditReport.Any())
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center small py-4" style="color: var(--unimart-muted);">
+                                    No governance audit entries match the selected date range.
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var log in Model.FilteredAuditReport)
+                            {
+                                <tr>
+                                    <td class="small" style="color: var(--unimart-muted);">@log.CreatedAt.ToString("MMM dd, yyyy HH:mm")</td>
+                                    <td class="small fw-semibold">@(log.AdminUser?.DwccEmail ?? "System")</td>
+                                    <td><span class="badge-soft-2f6b3f">@log.Action</span></td>
+                                    <td class="small">@log.TargetEntity @(log.TargetEntityId.HasValue ? $"#{log.TargetEntityId}" : "")</td>
+                                    <td class="small">@log.Description</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+}

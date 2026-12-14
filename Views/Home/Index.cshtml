@@ -1,0 +1,151 @@
+﻿@{
+    ViewData["Title"] = "Marketplace";
+}
+
+<section class="hero-banner-2f6b3f mb-4">
+    <div class="row align-items-center g-3">
+        <div class="col-lg-8">
+            <span class="badge rounded-pill mb-2" style="background: rgba(255,255,255,0.16); color: #ffffff; font-weight: 500;">
+                <i class="bi bi-geo-alt me-1"></i>Divine Word College of Calapan
+            </span>
+            <h1 class="fw-bold mb-2" style="font-size: 1.9rem;">
+                Find textbooks, uniforms &amp; campus gear
+            </h1>
+            <p class="mb-0 small" style="color: rgba(255,255,255,0.85); max-width: 580px;">
+                Browse peer-to-peer listings by DWCC subject code or reserve official bookstore items with a claim stub.
+            </p>
+        </div>
+        <div class="col-lg-4 text-lg-end">
+            <a asp-controller="Listings" asp-action="Create"
+               class="btn btn-light fw-semibold rounded-pill px-4 py-2 small shadow-sm"
+               style="color: var(--unimart-green);">
+                <i class="bi bi-plus-lg me-1"></i>Post an Item
+            </a>
+        </div>
+    </div>
+</section>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-4">
+        <div class="stat-strip-2f6b3f d-flex align-items-center gap-3">
+            <div class="rounded-3 d-flex align-items-center justify-content-center"
+                 style="width: 40px; height: 40px; background: var(--unimart-green-light); color: var(--unimart-green);">
+                <i class="bi bi-bookshelf fs-5"></i>
+            </div>
+            <div>
+                <div class="small" style="color: var(--unimart-muted);">Peer Listings</div>
+                <div class="fw-bold fs-6">Sales, Rentals &amp; Donations</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="stat-strip-2f6b3f d-flex align-items-center gap-3">
+            <div class="rounded-3 d-flex align-items-center justify-content-center"
+                 style="width: 40px; height: 40px; background: var(--unimart-green-light); color: var(--unimart-green);">
+                <i class="bi bi-shop fs-5"></i>
+            </div>
+            <div>
+                <div class="small" style="color: var(--unimart-muted);">DWCC Bookstore</div>
+                <div class="fw-bold fs-6">Claim-Stub Reservations</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="stat-strip-2f6b3f d-flex align-items-center gap-3">
+            <div class="rounded-3 d-flex align-items-center justify-content-center"
+                 style="width: 40px; height: 40px; background: var(--unimart-green-light); color: var(--unimart-green);">
+                <i class="bi bi-recycle fs-5"></i>
+            </div>
+            <div>
+                <div class="small" style="color: var(--unimart-muted);">Campus Reuse</div>
+                <div class="fw-bold fs-6">Lower Student Costs</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="surface-card-2f6b3f p-3 mb-4" style="transform: none;">
+    <div class="row g-2 align-items-center">
+        <div class="col-md-5">
+            <input type="text" class="form-control input-2f6b3f" placeholder="Search title, subject code (e.g. CC 102)..." />
+        </div>
+        <div class="col-md-3">
+            <select class="form-select input-2f6b3f">
+                <option value="">All Departments</option>
+                <option>School of Computer Studies</option>
+                <option>School of Business &amp; Accountancy</option>
+                <option>School of Teacher Education</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select class="form-select input-2f6b3f">
+                <option value="">All Types</option>
+                <option>Sale</option>
+                <option>Rent</option>
+                <option>Donation</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-grid">
+            <button type="button" class="btn btn-primary-2f6b3f py-2">Filter</button>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="surface-card-2f6b3f p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="badge-soft-2f6b3f tag-store">Official Store</span>
+                    <span class="small fw-semibold" style="color: var(--unimart-muted);">CC 102</span>
+                </div>
+                <h5 class="fw-bold mb-1">IT Department Polo Shirt</h5>
+                <p class="small mb-3" style="color: var(--unimart-muted);">
+                    Official DWCC department shirt. Reserve online and pick up with a claim stub.
+                </p>
+            </div>
+            <div class="d-flex justify-content-between align-items-center pt-3 border-top" style="border-color: var(--unimart-border) !important;">
+                <span class="fw-bold fs-6" style="color: var(--unimart-green);">₱350.00</span>
+                <a href="#" class="btn btn-ghost-2f6b3f">Reserve</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="surface-card-2f6b3f p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="badge-soft-2f6b3f tag-sale">Sale</span>
+                    <span class="small fw-semibold" style="color: var(--unimart-muted);">GE 1</span>
+                </div>
+                <h5 class="fw-bold mb-1">Understanding the Self (2nd Ed.)</h5>
+                <p class="small mb-3" style="color: var(--unimart-muted);">
+                    Gently used textbook with minimal highlights. Condition: Good.
+                </p>
+            </div>
+            <div class="d-flex justify-content-between align-items-center pt-3 border-top" style="border-color: var(--unimart-border) !important;">
+                <span class="fw-bold fs-6" style="color: var(--unimart-green);">₱220.00</span>
+                <a href="#" class="btn btn-ghost-2f6b3f">View Item</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="surface-card-2f6b3f p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="badge-soft-2f6b3f tag-donation">Donation</span>
+                    <span class="small fw-semibold" style="color: var(--unimart-muted);">CHEM 101</span>
+                </div>
+                <h5 class="fw-bold mb-1">Laboratory Goggles &amp; Apron</h5>
+                <p class="small mb-3" style="color: var(--unimart-muted);">
+                    Free for incoming DWCC students needing lab safety gear.
+                </p>
+            </div>
+            <div class="d-flex justify-content-between align-items-center pt-3 border-top" style="border-color: var(--unimart-border) !important;">
+                <span class="fw-bold fs-6" style="color: var(--unimart-green);">Free</span>
+                <a href="#" class="btn btn-ghost-2f6b3f">Request</a>
+            </div>
+        </div>
+    </div>
+</div>

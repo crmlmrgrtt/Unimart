@@ -1,0 +1,189 @@
+@model Unimart.Models.Student.ListingDetailsViewModel
+@using Unimart.Models.Enums
+@{
+    var item = Model.Item;
+    ViewData["Title"] = item.Title;
+    string txBadgeClass = item.TransactionType == TransactionType.Sale
+        ? "tag-sale"
+        : (item.TransactionType == TransactionType.Rent ? "tag-rent" : "tag-donation");
+}
+
+<div class="mb-3">
+    <a asp-action="Index" class="btn btn-ghost-2f6b3f btn-sm px-3 py-1">
+        <i class="bi bi-arrow-left me-1"></i>Back to Campus Marketplace
+    </a>
+</div>
+
+@if (TempData["ListingSuccess"] != null)
+{
+    <div class="alert border-0 small rounded-3 py-2 px-3 mb-3"
+         style="background-color: var(--unimart-green-light); color: var(--unimart-green-dark);">
+        <i class="bi bi-check-circle-fill me-1"></i>@TempData["ListingSuccess"]
+    </div>
+}
+@if (TempData["ListingError"] != null)
+{
+    <div class="alert alert-danger border-0 small rounded-3 py-2 px-3 mb-3">
+        @TempData["ListingError"]
+    </div>
+}
+
+<div class="row g-4">
+    <!-- Left Column: Item Details -->
+    <div class="col-lg-8">
+        <div class="surface-card-2f6b3f p-4" style="transform: none;">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                <span class="badge-soft-2f6b3f @txBadgeClass">@item.TransactionType</span>
+                <span class="badge-soft-2f6b3f">@item.SubjectCode</span>
+                <span class="badge-soft-2f6b3f">@item.Department</span>
+                @if (item.IsInstitutionalStoreItem)
+                {
+                    <span class="badge-soft-2f6b3f" style="background: #E8F2EB; color: var(--unimart-green-dark);">
+                        <i class="bi bi-patch-check-fill me-1"></i>Official DWCC Bookstore
+                    </span>
+                }
+                else
+                {
+                    <span class="badge-soft-2f6b3f">Condition: @item.Condition</span>
+                }
+            </div>
+
+            <h2 class="fw-bold mb-2">@item.Title</h2>
+
+            <div class="small mb-4" style="color: var(--unimart-muted);">
+                Posted by <strong>@(item.IsInstitutionalStoreItem ? "DWCC Bookstore" : (item.Owner?.FullName ?? "DWCC Student"))</strong>
+                &bull; @item.CreatedAt.ToString("MMM dd, yyyy")
+            </div>
+
+            <h6 class="fw-bold text-uppercase small" style="color: var(--unimart-muted);">Description &amp; Notes</h6>
+            <p class="mb-0" style="white-space: pre-line;">@item.Description</p>
+        </div>
+    </div>
+
+    <!-- Right Column: Reserve Action Card -->
+    <div class="col-lg-4">
+        <div class="surface-card-2f6b3f p-4 mb-3" style="transform: none;">
+            <div class="mb-3">
+                @if (item.TransactionType == TransactionType.Donation)
+                {
+                    <div class="fw-bold fs-3" style="color: var(--unimart-green);">FREE (Donation)</div>
+                }
+                else
+                {
+                    <div class="fw-bold fs-3" style="color: var(--unimart-green);">
+                        &#8369;@item.Price.ToString("N2")
+                        @if (item.TransactionType == TransactionType.Rent)
+                        {
+                            <span class="fs-6 fw-normal" style="color: var(--unimart-muted);">/ term</span>
+                        }
+                    </div>
+                }
+                <div class="small" style="color: var(--unimart-muted);">
+                    Stock available: <strong>@item.Quantity unit(s)</strong>
+                </div>
+            </div>
+
+            @if (Model.IsOwner)
+            {
+                <div class="alert border-0 small rounded-3 py-2 px-3 mb-3"
+                     style="background-color: var(--unimart-green-light); color: var(--unimart-green-dark);">
+                    This is your listing.
+                </div>
+                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-primary-2f6b3f w-100">
+                    <i class="bi bi-pencil-square me-1"></i>Edit Your Listing
+                </a>
+            }
+            else if (Model.HasActiveReservation)
+            {
+                <div class="alert border-0 small rounded-3 py-2 px-3 mb-3"
+                     style="background-color: var(--unimart-green-light); color: var(--unimart-green-dark);">
+                    You already have an active reservation stub for this item.
+                </div>
+                <a asp-controller="Reservations" asp-action="Details" asp-route-id="@Model.ActiveReservationId"
+                   class="btn btn-primary-2f6b3f w-100">
+                    <i class="bi bi-ticket-perforated me-1"></i>View Claim Stub &amp; Chat
+                </a>
+            }
+            else if (!item.IsAvailable || item.Quantity <= 0)
+            {
+                <button class="btn btn-secondary w-100" disabled>Currently Unavailable</button>
+            }
+            else
+            {
+                <form asp-controller="Reservations" asp-action="Create" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="itemId" value="@item.Id" />
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Quantity to Reserve</label>
+                        <input type="number" name="quantity" min="1" max="@item.Quantity" value="1" class="form-control input-2f6b3f" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Initial Note / Meetup Time</label>
+                        <input type="text" name="initialMessage" class="form-control input-2f6b3f"
+                               placeholder="e.g., Can we meet at Main Lobby at 1:30 PM?" />
+                    </div>
+
+                    <button type="submit" class="btn btn-primary-2f6b3f w-100 py-2">
+                        <i class="bi bi-bookmark-check me-1"></i>Reserve &amp; Generate Claim Stub
+                    </button>
+                </form>
+            }
+        </div>
+
+        @if (!Model.IsOwner && !item.IsInstitutionalStoreItem)
+        {
+            <div class="text-end">
+                <button type="button" class="btn btn-link btn-sm text-danger text-decoration-none"
+                        data-bs-toggle="modal" data-bs-target="#reportListingModal">
+                    <i class="bi bi-flag me-1"></i>Report Policy Violation
+                </button>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Report Modal -->
+@if (!Model.IsOwner && !item.IsInstitutionalStoreItem)
+{
+    <div class="modal fade" id="reportListingModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 rounded-4 shadow">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold">Report Listing</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form asp-action="Report" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="itemId" value="@item.Id" />
+                    <div class="modal-body">
+                        <p class="small" style="color: var(--unimart-muted);">
+                            Flag listings that violate DWCC campus marketplace rules (prohibited items, spam, or misleading pricing).
+                        </p>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Violation Category</label>
+                            <select name="reason" class="form-select input-2f6b3f" required>
+                                <option value="">Select a reason...</option>
+                                <option value="Prohibited or Non-Academic Item">Prohibited or Non-Academic Item</option>
+                                <option value="Misleading Price or Description">Misleading Price or Description</option>
+                                <option value="Spam or Duplicate Listing">Spam or Duplicate Listing</option>
+                                <option value="Suspected Scam or Unsafe Meetup">Suspected Scam or Unsafe Meetup</option>
+                                <option value="Other Policy Violation">Other Policy Violation</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label small fw-semibold">Additional Details</label>
+                            <textarea name="details" rows="3" maxlength="500" class="form-control input-2f6b3f"
+                                      placeholder="Provide any context for DWCC System Administrators..."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 pt-0">
+                        <button type="button" class="btn btn-ghost-2f6b3f" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-danger">Submit Report</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+}

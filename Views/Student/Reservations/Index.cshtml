@@ -1,0 +1,363 @@
+@model Unimart.Models.Student.MyReservationsViewModel
+@using Unimart.Models.Enums
+@{
+    ViewData["Title"] = "My Reservations & Claim Stubs";
+}
+
+<!-- Hero Header (#2F6B3F) -->
+<section class="hero-banner-2f6b3f mb-4">
+    <div class="row align-items-center g-3">
+        <div class="col-lg-7">
+            <span class="badge rounded-pill mb-2" style="background: rgba(255,255,255,0.16); color: #ffffff; font-weight: 500;">
+                <i class="bi bi-ticket-perforated me-1"></i>Campus Pickup &amp; Meetup Tracker
+            </span>
+            <h1 class="fw-bold mb-1" style="font-size: 1.85rem;">Reservations &amp; Claim Stubs</h1>
+            <p class="mb-0 small" style="color: rgba(255,255,255,0.85);">
+                Track your generated claim stubs for DWCC Bookstore counter pickups, coordinate campus handovers, and export activity statements.
+            </p>
+        </div>
+        <div class="col-lg-5 d-flex flex-wrap justify-content-lg-end gap-2">
+            <a asp-controller="Listings" asp-action="Index" class="btn btn-light btn-sm fw-semibold rounded-pill px-3 py-2 shadow-sm" style="color: var(--unimart-green);">
+                <i class="bi bi-shop-window me-1"></i>Browse Marketplace
+            </a>
+        </div>
+    </div>
+</section>
+
+@if (TempData["ReservationSuccess"] != null)
+{
+    <div class="alert border-0 small rounded-3 py-2 px-3 mb-3"
+         style="background-color: var(--unimart-green-light); color: var(--unimart-green-dark);">
+        <i class="bi bi-check-circle-fill me-1"></i>@TempData["ReservationSuccess"]
+    </div>
+}
+@if (TempData["ReservationError"] != null)
+{
+    <div class="alert alert-danger border-0 small rounded-3 py-2 px-3 mb-3">
+        @TempData["ReservationError"]
+    </div>
+}
+
+<!-- Switcher Tabs -->
+<div class="d-flex flex-wrap gap-2 mb-4">
+    <a asp-action="Index" asp-route-tab="outgoing"
+       class="btn @(Model.ActiveTab == "outgoing" ? "btn-primary-2f6b3f" : "btn-ghost-2f6b3f") py-2 px-3">
+        <i class="bi bi-bag-check me-1"></i>My Claim Stubs (@Model.OutgoingReservations.Count)
+    </a>
+    <a asp-action="Index" asp-route-tab="incoming"
+       class="btn @(Model.ActiveTab == "incoming" ? "btn-primary-2f6b3f" : "btn-ghost-2f6b3f") py-2 px-3">
+        <i class="bi bi-inbox me-1"></i>Incoming Buyer Requests (@Model.IncomingReservations.Count)
+    </a>
+    <a asp-action="Index" asp-route-tab="reports"
+       class="btn @(Model.ActiveTab == "reports" ? "btn-primary-2f6b3f" : "btn-ghost-2f6b3f") py-2 px-3">
+        <i class="bi bi-file-earmark-bar-graph me-1"></i>Activity Reports
+    </a>
+</div>
+
+@if (Model.ActiveTab == "reports")
+{
+    int matchingCount = Model.ReportDataset switch
+    {
+        "incoming" => Model.FilteredIncomingReport.Count,
+        "listings" => Model.FilteredMyListingsReport.Count,
+        _ => Model.FilteredOutgoingReport.Count
+    };
+
+    <div class="surface-card-2f6b3f p-4" style="transform: none;">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+            <div>
+                <h5 class="fw-bold mb-1">Personal Campus Marketplace Reports</h5>
+                <p class="small mb-0" style="color: var(--unimart-muted);">
+                    Filter your claim stubs, incoming student handovers, or posted listings, then export as CSV or PDF.
+                </p>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-action="ExportReport"
+                   asp-route-reportDataset="@Model.ReportDataset"
+                   asp-route-format="csv"
+                   asp-route-reportTransactionType="@Model.ReportTransactionType"
+                   asp-route-reportStatus="@Model.ReportStatus"
+                   asp-route-reportStartDate="@(Model.ReportStartDate?.ToString("yyyy-MM-dd"))"
+                   asp-route-reportEndDate="@(Model.ReportEndDate?.ToString("yyyy-MM-dd"))"
+                   class="btn btn-ghost-2f6b3f btn-sm fw-semibold px-3 py-2">
+                    <i class="bi bi-filetype-csv me-1"></i>Export as CSV
+                </a>
+
+                <a asp-action="ExportReport"
+                   asp-route-reportDataset="@Model.ReportDataset"
+                   asp-route-format="pdf"
+                   asp-route-reportTransactionType="@Model.ReportTransactionType"
+                   asp-route-reportStatus="@Model.ReportStatus"
+                   asp-route-reportStartDate="@(Model.ReportStartDate?.ToString("yyyy-MM-dd"))"
+                   asp-route-reportEndDate="@(Model.ReportEndDate?.ToString("yyyy-MM-dd"))"
+                   class="btn btn-primary-2f6b3f btn-sm fw-semibold px-3 py-2">
+                    <i class="bi bi-file-earmark-pdf me-1"></i>Export as PDF
+                </a>
+            </div>
+        </div>
+
+        <!-- Filter Form -->
+        <form method="get" asp-action="Index" class="row g-2 align-items-end p-3 rounded-3 mb-4"
+              style="background-color: #F6F9F7; border: 1px solid var(--unimart-border);">
+            <input type="hidden" name="tab" value="reports" />
+
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold mb-1">Report Type</label>
+                <select name="reportDataset" class="form-select input-2f6b3f" onchange="this.form.submit()">
+                    <option value="outgoing" selected="@(Model.ReportDataset == "outgoing")">My Claim Stubs &amp; Purchases</option>
+                    <option value="incoming" selected="@(Model.ReportDataset == "incoming")">Incoming Buyer Requests</option>
+                    <option value="listings" selected="@(Model.ReportDataset == "listings")">My Posted Listings</option>
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold mb-1">Transaction Mode</label>
+                <select name="reportTransactionType" class="form-select input-2f6b3f">
+                    <option value="">All Modes</option>
+                    @foreach (var mode in Enum.GetValues<TransactionType>())
+                    {
+                        <option value="@mode" selected="@(Model.ReportTransactionType == mode)">@mode</option>
+                    }
+                </select>
+            </div>
+
+            @if (Model.ReportDataset != "listings")
+            {
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold mb-1">Stub Status</label>
+                    <select name="reportStatus" class="form-select input-2f6b3f">
+                        <option value="">All Statuses</option>
+                        @foreach (var st in Enum.GetValues<ReservationStatus>())
+                        {
+                            <option value="@st" selected="@(Model.ReportStatus == st)">@st</option>
+                        }
+                    </select>
+                </div>
+            }
+
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold mb-1">From Date</label>
+                <input type="date" name="reportStartDate"
+                       value="@(Model.ReportStartDate?.ToString("yyyy-MM-dd"))"
+                       class="form-control input-2f6b3f" />
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold mb-1">To Date</label>
+                <input type="date" name="reportEndDate"
+                       value="@(Model.ReportEndDate?.ToString("yyyy-MM-dd"))"
+                       class="form-control input-2f6b3f" />
+            </div>
+
+            <div class="col-md-1 d-flex gap-1">
+                <button type="submit" class="btn btn-primary-2f6b3f flex-grow-1 py-2 px-2">Apply</button>
+                <a asp-action="Index" asp-route-tab="reports" asp-route-reportDataset="@Model.ReportDataset"
+                   class="btn btn-ghost-2f6b3f py-2 px-2" title="Reset Filters">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                </a>
+            </div>
+        </form>
+
+        <!-- Summary Strip -->
+        <div class="p-3 rounded-3 mb-4 d-flex justify-content-between align-items-center" style="background: var(--unimart-green-light);">
+            <span class="small fw-semibold" style="color: var(--unimart-green-dark);">Matching Records Ready for Export</span>
+            <span class="fw-bold fs-5" style="color: var(--unimart-green-dark);">@matchingCount</span>
+        </div>
+
+        <!-- Preview Table -->
+        @if (Model.ReportDataset == "listings")
+        {
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr class="small" style="color: var(--unimart-muted);">
+                            <th>Tag</th>
+                            <th>Title</th>
+                            <th>Type</th>
+                            <th class="text-end">Price</th>
+                            <th class="text-end">Qty</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.FilteredMyListingsReport.Any())
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center small py-4" style="color: var(--unimart-muted);">
+                                    No posted listings match the selected filters.
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var item in Model.FilteredMyListingsReport)
+                            {
+                                <tr>
+                                    <td><span class="badge-soft-2f6b3f">@item.SubjectCode</span></td>
+                                    <td class="small fw-semibold">@item.Title</td>
+                                    <td class="small">@item.TransactionType</td>
+                                    <td class="small text-end fw-bold" style="color: var(--unimart-green);">
+                                        @(item.TransactionType == TransactionType.Donation ? "FREE" : $"₱{item.Price:N2}")
+                                    </td>
+                                    <td class="small text-end">@item.Quantity</td>
+                                    <td class="small">@(item.IsAvailable ? "Active" : "Closed")</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            var previewRows = Model.ReportDataset == "incoming"
+                ? Model.FilteredIncomingReport
+                : Model.FilteredOutgoingReport;
+
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr class="small" style="color: var(--unimart-muted);">
+                            <th>Claim Stub</th>
+                            <th>Item</th>
+                            <th>Type</th>
+                            <th>@(Model.ReportDataset == "incoming" ? "Requester" : "Seller / Store")</th>
+                            <th class="text-end">Total</th>
+                            <th>Status</th>
+                            <th class="text-end">Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!previewRows.Any())
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center small py-4" style="color: var(--unimart-muted);">
+                                    No reservation records match the selected filters.
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var res in previewRows)
+                            {
+                                decimal total = res.Item?.TransactionType == TransactionType.Donation
+                                    ? 0m
+                                    : (res.Item?.Price ?? 0m) * res.QuantityReserved;
+
+                                string party = Model.ReportDataset == "incoming"
+                                    ? (res.Requester?.FullName ?? "Student")
+                                    : (res.Item?.IsInstitutionalStoreItem == true
+                                        ? "DWCC Bookstore"
+                                        : (res.Item?.Owner?.FullName ?? "Student Seller"));
+
+                                <tr>
+                                    <td class="small fw-bold font-monospace">#@res.ClaimStubCode</td>
+                                    <td class="small fw-semibold">@(res.Item?.Title ?? "Item")</td>
+                                    <td class="small">@(res.Item?.TransactionType.ToString() ?? "")</td>
+                                    <td class="small">@party</td>
+                                    <td class="small text-end fw-bold" style="color: var(--unimart-green);">
+                                        @(res.Item?.TransactionType == TransactionType.Donation ? "FREE" : $"₱{total:N2}")
+                                    </td>
+                                    <td><span class="badge-soft-2f6b3f">@res.Status</span></td>
+                                    <td class="small text-end" style="color: var(--unimart-muted);">@res.ReservedAt.ToString("MMM dd, yyyy")</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+}
+else
+{
+    var activeList = Model.ActiveTab == "incoming"
+        ? Model.IncomingReservations
+        : Model.OutgoingReservations;
+
+    <div class="surface-card-2f6b3f p-4" style="transform: none;">
+        @if (!activeList.Any())
+        {
+            <div class="text-center py-4">
+                <p class="small mb-3" style="color: var(--unimart-muted);">
+                    @(Model.ActiveTab == "incoming"
+                        ? "No students have reserved any of your posted items yet."
+                        : "You haven't reserved any items yet.")
+                </p>
+                <a asp-controller="Listings" asp-action="Index" class="btn btn-primary-2f6b3f">
+                    Explore Campus Marketplace
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr class="small" style="color: var(--unimart-muted);">
+                            <th class="text-nowrap">Claim Stub</th>
+                            <th>Item</th>
+                            <th>@(Model.ActiveTab == "incoming" ? "Requester" : "Seller / Store")</th>
+                            <th class="text-nowrap">Qty &amp; Total</th>
+                            <th>Status</th>
+                            <th class="text-end">Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var res in activeList)
+                        {
+                            decimal total = (res.Item?.Price ?? 0m) * res.QuantityReserved;
+                            int unread = Model.UnreadCountsByReservation.GetValueOrDefault(res.Id, 0);
+
+                            string badgeClass = res.Status == ReservationStatus.Completed
+                                ? "tag-sale"
+                                : (res.Status == ReservationStatus.Cancelled || res.Status == ReservationStatus.Declined
+                                    ? "bg-danger-subtle text-danger"
+                                    : "tag-rent");
+
+                            string partyName = Model.ActiveTab == "incoming"
+                                ? (res.Requester?.FullName ?? "Student")
+                                : (res.Item?.IsInstitutionalStoreItem == true
+                                    ? "DWCC Bookstore"
+                                    : (res.Item?.Owner?.FullName ?? "Student Seller"));
+
+                            <tr>
+                                <td class="text-nowrap">
+                                    <span class="fw-bold font-monospace px-2 py-1 rounded-2 small"
+                                          style="background: var(--unimart-green-light); color: var(--unimart-green-dark);">
+                                        #@res.ClaimStubCode
+                                    </span>
+                                    <div class="small mt-1" style="color: var(--unimart-muted);">@res.ReservedAt.ToString("MMM dd, yyyy")</div>
+                                </td>
+                                <td>
+                                    <div class="fw-semibold small">@(res.Item?.Title ?? "Item")</div>
+                                    <span class="badge-soft-2f6b3f">@(res.Item?.SubjectCode ?? "")</span>
+                                </td>
+                                <td class="small">@partyName</td>
+                                <td class="small text-nowrap">
+                                    @res.QuantityReserved unit(s)
+                                    <div class="fw-bold" style="color: var(--unimart-green);">
+                                        @(res.Item?.TransactionType == TransactionType.Donation ? "FREE" : $"₱{total:N2}")
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge-soft-2f6b3f text-nowrap @badgeClass">@res.Status</span>
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    <a asp-action="Details" asp-route-id="@res.Id" class="btn btn-primary-2f6b3f btn-sm px-3 py-1">
+                                        Open Stub
+                                        @if (unread > 0)
+                                        {
+                                            <span class="badge bg-light text-dark ms-1">@unread</span>
+                                        }
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+}

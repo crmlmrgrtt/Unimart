@@ -1,0 +1,122 @@
+@model Unimart.Models.Student.CreateListingViewModel
+@using Unimart.Models.Enums
+@{
+    ViewData["Title"] = "Edit Listing";
+}
+
+<section class="hero-banner-2f6b3f mb-4">
+    <div class="row align-items-center">
+        <div class="col-lg-9">
+            <h1 class="fw-bold mb-1" style="font-size: 1.75rem;">Edit Academic Listing</h1>
+            <p class="mb-0 small" style="color: rgba(255,255,255,0.85);">
+                Update pricing, stock quantity, or description for your posted campus item.
+            </p>
+        </div>
+        <div class="col-lg-3 text-lg-end mt-3 mt-lg-0">
+            <a asp-action="MyListings" class="btn btn-outline-light btn-sm rounded-pill px-3 py-2">
+                <i class="bi bi-arrow-left me-1"></i>Back to My Listings
+            </a>
+        </div>
+    </div>
+</section>
+
+@if (TempData["ListingError"] != null)
+{
+    <div class="alert alert-danger border-0 small rounded-3 py-2 px-3 mb-3">
+        @TempData["ListingError"]
+    </div>
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="surface-card-2f6b3f p-4" style="transform: none;">
+            <form asp-action="Edit" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Id" />
+
+                <div class="mb-3">
+                    <label asp-for="Title" class="form-label small fw-semibold">Item Title</label>
+                    <input asp-for="Title" class="form-control input-2f6b3f" />
+                    <span asp-validation-for="Title" class="text-danger small"></span>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="Department" class="form-label small fw-semibold">Department</label>
+                        <input asp-for="Department" list="deptList" class="form-control input-2f6b3f" />
+                        <datalist id="deptList">
+                            @foreach (var dept in Model.ActiveCategories.Select(c => c.Department).Distinct())
+                            {
+                                <option value="@dept"></option>
+                            }
+                        </datalist>
+                        <span asp-validation-for="Department" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="SubjectCode" class="form-label small fw-semibold">Subject Code / Tag</label>
+                        <input asp-for="SubjectCode" list="codeList" class="form-control input-2f6b3f" />
+                        <datalist id="codeList">
+                            @foreach (var cat in Model.ActiveCategories)
+                            {
+                                <option value="@cat.SubjectCode">@cat.SubjectTitle</option>
+                            }
+                        </datalist>
+                        <span asp-validation-for="SubjectCode" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="TransactionType" class="form-label small fw-semibold">Listing Type</label>
+                        <select asp-for="TransactionType" class="form-select input-2f6b3f">
+                            @foreach (var tx in Enum.GetValues<TransactionType>())
+                            {
+                                <option value="@tx">@tx</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Condition" class="form-label small fw-semibold">Item Condition</label>
+                        <select asp-for="Condition" class="form-select input-2f6b3f">
+                            @foreach (var cond in Enum.GetValues<ItemCondition>())
+                            {
+                                <option value="@cond">@cond</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="Price" class="form-label small fw-semibold">Price (&#8369;)</label>
+                        <input asp-for="Price" type="number" step="0.01" min="0" class="form-control input-2f6b3f" />
+                        <span asp-validation-for="Price" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Quantity" class="form-label small fw-semibold">Available Quantity</label>
+                        <input asp-for="Quantity" type="number" min="1" class="form-control input-2f6b3f" />
+                        <span asp-validation-for="Quantity" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Description" class="form-label small fw-semibold">Description &amp; Meetup Notes</label>
+                    <textarea asp-for="Description" rows="4" class="form-control input-2f6b3f"></textarea>
+                    <span asp-validation-for="Description" class="text-danger small"></span>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a asp-action="MyListings" class="btn btn-ghost-2f6b3f px-4">Cancel</a>
+                    <button type="submit" class="btn btn-primary-2f6b3f px-4">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,113 @@
+@model Unimart.Models.Student.MyListingsViewModel
+@using Unimart.Models.Enums
+@{
+    ViewData["Title"] = "My Listings";
+}
+
+<section class="hero-banner-2f6b3f mb-4">
+    <div class="row align-items-center g-3">
+        <div class="col-lg-8">
+            <h1 class="fw-bold mb-1" style="font-size: 1.75rem;">My Academic Listings</h1>
+            <p class="mb-0 small" style="color: rgba(255,255,255,0.85);">
+                Manage items you posted for sale, term rental, or donation across the DWCC campus.
+            </p>
+        </div>
+        <div class="col-lg-4 d-flex flex-wrap justify-content-lg-end gap-2">
+            <a asp-action="Create" class="btn btn-light btn-sm fw-semibold rounded-pill px-3 py-2 shadow-sm" style="color: var(--unimart-green);">
+                <i class="bi bi-plus-circle me-1"></i>Post New Item
+            </a>
+            <a asp-action="Index" class="btn btn-outline-light btn-sm fw-semibold rounded-pill px-3 py-2">
+                Marketplace Feed
+            </a>
+        </div>
+    </div>
+</section>
+
+@if (TempData["ListingSuccess"] != null)
+{
+    <div class="alert border-0 small rounded-3 py-2 px-3 mb-3"
+         style="background-color: var(--unimart-green-light); color: var(--unimart-green-dark);">
+        <i class="bi bi-check-circle-fill me-1"></i>@TempData["ListingSuccess"]
+    </div>
+}
+@if (TempData["ListingError"] != null)
+{
+    <div class="alert alert-danger border-0 small rounded-3 py-2 px-3 mb-3">
+        @TempData["ListingError"]
+    </div>
+}
+
+<div class="surface-card-2f6b3f p-4" style="transform: none;">
+    @if (!Model.Listings.Any())
+    {
+        <div class="text-center py-4">
+            <p class="small mb-3" style="color: var(--unimart-muted);">You haven't posted any academic items yet.</p>
+            <a asp-action="Create" class="btn btn-primary-2f6b3f">Post Your First Item</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr class="small" style="color: var(--unimart-muted);">
+                        <th>Item</th>
+                        <th>Subject / Dept</th>
+                        <th>Type &amp; Price</th>
+                        <th>Stock</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Listings)
+                    {
+                        <tr>
+                            <td>
+                                <a asp-action="Details" asp-route-id="@item.Id" class="fw-semibold small text-decoration-none text-dark">
+                                    @item.Title
+                                </a>
+                                <div class="small" style="color: var(--unimart-muted);">@item.Condition</div>
+                            </td>
+                            <td>
+                                <span class="badge-soft-2f6b3f">@item.SubjectCode</span>
+                                <div class="small mt-1" style="color: var(--unimart-muted);">@item.Department</div>
+                            </td>
+                            <td class="small">
+                                <span class="fw-semibold">@item.TransactionType</span>
+                                <div style="color: var(--unimart-green);" class="fw-bold">
+                                    @(item.TransactionType == TransactionType.Donation ? "FREE" : $"₱{item.Price:N2}")
+                                </div>
+                            </td>
+                            <td class="small fw-semibold">@item.Quantity</td>
+                            <td>
+                                @if (item.IsAvailable && item.Quantity > 0)
+                                {
+                                    <span class="badge-soft-2f6b3f tag-sale">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="badge-soft-2f6b3f bg-secondary-subtle text-secondary">Unlisted</span>
+                                }
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <div class="d-inline-flex align-items-center justify-content-end gap-2">
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-ghost-2f6b3f btn-sm px-3 py-1">
+                                        Edit
+                                    </a>
+                                    <form asp-action="ToggleAvailability" method="post" class="m-0 d-inline-flex">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="itemId" value="@item.Id" />
+                                        <button type="submit" class="btn btn-ghost-2f6b3f btn-sm px-3 py-1">
+                                            @(item.IsAvailable ? "Unlist" : "Publish")
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
